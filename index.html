@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vaultkey — Password Generator</title>
+<meta name="description" content="Generate strong, random passwords entirely in your browser." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <main class="page">
+
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L4 5.5V11c0 5.25 3.4 9.86 8 11 4.6-1.14 8-5.75 8-11V5.5L12 2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M9 12.2l2.1 2.1L15.5 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">Vaultkey</span>
+        <span class="brand-tag">local password generator</span>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="generator-heading">
+      <h1 id="generator-heading" class="visually-hidden">Password Generator</h1>
+
+      <!-- Generated password readout -->
+      <div class="readout" data-strength="weak">
+        <div class="readout-scan" aria-hidden="true"></div>
+        <label for="password-output" class="visually-hidden">Generated password</label>
+        <input
+          id="password-output"
+          class="readout-field"
+          type="text"
+          readonly
+          spellcheck="false"
+          autocomplete="off"
+          aria-describedby="strength-message"
+          value=""
+        />
+        <div class="readout-actions">
+          <button id="copy-btn" class="icon-btn" type="button" aria-label="Copy password to clipboard">
+            <svg class="icon icon-copy" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M5 15V6a2 2 0 0 1 2-2h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <svg class="icon icon-check" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="copy-toast" id="copy-toast" role="status" aria-live="polite">Password copied!</div>
+      </div>
+
+      <!-- Strength meter -->
+      <div class="strength" aria-hidden="false">
+        <div class="strength-track">
+          <div class="strength-fill" id="strength-fill"></div>
+        </div>
+        <div class="strength-row">
+          <span class="strength-label" id="strength-label">Weak</span>
+          <span class="strength-message" id="strength-message">Add more characters</span>
+        </div>
+      </div>
+
+      <!-- Length control -->
+      <div class="control-block">
+        <div class="control-row">
+          <label for="length-slider" class="control-label">Password length</label>
+          <div class="length-value" id="length-value-wrap">
+            <input
+              id="length-number"
+              class="length-number"
+              type="number"
+              inputmode="numeric"
+              min="6"
+              max="64"
+              value="16"
+              aria-label="Password length, number input"
+            />
+          </div>
+        </div>
+        <input
+          id="length-slider"
+          class="slider"
+          type="range"
+          min="6"
+          max="64"
+          value="16"
+          aria-label="Password length slider"
+        />
+        <div class="slider-scale" aria-hidden="true">
+          <span>6</span>
+          <span>64</span>
+        </div>
+      </div>
+
+      <!-- Character options -->
+      <fieldset class="control-block options-block">
+        <legend class="control-label">Character types</legend>
+
+        <label class="toggle-row">
+          <span class="toggle-text">
+            <span class="toggle-title">Uppercase letters</span>
+            <span class="toggle-sub">A–Z</span>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="opt-uppercase" checked />
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+
+        <label class="toggle-row">
+          <span class="toggle-text">
+            <span class="toggle-title">Lowercase letters</span>
+            <span class="toggle-sub">a–z</span>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="opt-lowercase" checked />
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+
+        <label class="toggle-row">
+          <span class="toggle-text">
+            <span class="toggle-title">Numbers</span>
+            <span class="toggle-sub">0–9</span>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="opt-numbers" checked />
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+
+        <label class="toggle-row">
+          <span class="toggle-text">
+            <span class="toggle-title">Symbols</span>
+            <span class="toggle-sub">!@#$%^&amp;*</span>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="opt-symbols" checked />
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+
+        <p class="options-hint" id="options-hint" role="status" aria-live="polite"></p>
+      </fieldset>
+
+      <!-- Generate button -->
+      <button id="generate-btn" class="generate-btn" type="button">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M20 4v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Generate password</span>
+      </button>
+    </section>
+
+    <!-- Info section -->
+    <section class="info-card" aria-labelledby="info-heading">
+      <div class="info-heading-row">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M12 2L4 5.5V11c0 5.25 3.4 9.86 8 11 4.6-1.14 8-5.75 8-11V5.5L12 2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+        <h2 id="info-heading">What makes a strong password?</h2>
+      </div>
+      <ul class="info-list">
+        <li><span class="info-dot" aria-hidden="true"></span>Use longer passwords — length matters more than complexity.</li>
+        <li><span class="info-dot" aria-hidden="true"></span>Mix uppercase, lowercase, numbers, and symbols.</li>
+        <li><span class="info-dot" aria-hidden="true"></span>Avoid common words, patterns, or keyboard sequences.</li>
+        <li><span class="info-dot" aria-hidden="true"></span>Never reuse personal information like names or birthdays.</li>
+      </ul>
+    </section>
+
+    <footer class="page-footer">
+      <p>Generated locally in your browser. Nothing is sent, stored, or logged.</p>
+    </footer>
+
+  </main>
+
+<script src="script.js"></script>
+</body>
+</html>
